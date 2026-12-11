@@ -1,6 +1,13 @@
 {
-  "seuils_amis": { "123456789": 50 },
+  "seuils_amis": {
+    "123456789": 50
+  },
   "ia": {
-    "local": { "url": "http://100.x.y.z:11434" }
+    "local": {
+      "url": "http://100.x.y.z:11434"
+    }
+  },
+  "notion": {
+    "base": "id de la base Notion (dans son lien : notion.so/…/<id>?v=…)"
   }
 }

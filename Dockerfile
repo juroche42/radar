@@ -15,4 +15,5 @@ COPY app ./app
 COPY config ./config
 
 USER bot
-CMD ["python", "-m", "app.main"]
+# mode « pour moi seul » vers Notion ; le bot Telegram d'origine : python -m app.main
+CMD ["python", "-m", "app.solo"]

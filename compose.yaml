@@ -2,14 +2,11 @@ services:
   bot:
     build: .
     environment:
-      TELEGRAM_BOT_TOKEN: "${TELEGRAM_BOT_TOKEN}"
-      CODE_INVITATION: "${CODE_INVITATION}"
+      NOTION_TOKEN: "${NOTION_TOKEN}"
       FRANCE_TRAVAIL_CLIENT_ID: "${FRANCE_TRAVAIL_CLIENT_ID}"
       FRANCE_TRAVAIL_CLIENT_SECRET: "${FRANCE_TRAVAIL_CLIENT_SECRET}"
       MISTRAL_API_KEY: "${MISTRAL_API_KEY}"
       ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY}"
-    ports:
-      - "127.0.0.1:8796:8080"  # API abonnés pour le dashboard, seulement sur le Mac
     volumes:
       - donnees:/data
 

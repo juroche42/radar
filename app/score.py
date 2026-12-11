@@ -113,6 +113,9 @@ def ecart_niveau(o: dict, p: dict) -> int:
     elif niv == "senior":
         if junior:
             return 25
+    elif niv == "junior_confirme":  # 0 à 5 ans : ni poste senior / de direction, ni 6 ans d'expérience et plus
+        if senior or (ans is not None and ans >= 6):
+            return 20
     return 0
 
 
@@ -261,6 +264,8 @@ def _profil_texte(p: dict) -> str:
             p.get("anglais") or "", "anglais non précisé")
         + ("".join(f", {l} {n}" for l, n in p["langues"].items()) if p.get("langues") else " ; aucune autre langue"),
         ("Villes (au choix, chacune avec son rayon) : " if p.get("lieux") else "Ville : ") + texte_lieux(p),
+        *(["Télétravail : offres en télétravail complet acceptées partout en France "
+           "(lieu « Télétravail complet · … »)"] if p.get("teletravail") else []),
         "Contrats : " + (", ".join(CONTRATS[c] for c in p.get("contrats") or []) or "tous"),
         f"Salaire minimum : {p['salaire']} k€ brut/an" if p.get("salaire") else "Salaire minimum : non précisé",
         "Mots-clés : " + (", ".join(p.get("mots") or []) or "aucun"),

@@ -5,7 +5,7 @@ from datetime import date, datetime
 from .ia import NOMS, joignable, ordre
 from .journal import log
 from .score import classer, rayon_max
-from .texte import CONTRATS, echapper, intitules, jours_ami, jours_lieux, lieux_ami, \
+from .texte import CONTRATS, echapper, est_teletravail, intitules, jours_ami, jours_lieux, lieux_ami, \
     meme_annonce, norm, plusieurs_villes, profil_culture, salaire_max_k, texte_lieux
 
 FENETRE_MAX_S = 80 * 3600  # le lundi on rattrape le week-end, jamais plus de ~3 jours
@@ -91,6 +91,8 @@ class Tournee:
             return cands
         for o in cands:
             o["km"], o["rayon_ami"] = None, None
+            if est_teletravail(o):  # télétravail complet : pas de distance à respecter
+                continue
             meilleur = None
             for v, rayon in villes:
                 try:
@@ -172,6 +174,17 @@ class Tournee:
                         lot += r
                     except Exception as e:  # un site en panne ne doit pas bloquer les autres
                         log(f"  {s.nom} en échec :", type(e).__name__, str(e)[:150])
+                if p.get("teletravail"):  # en plus : télétravail complet partout en France
+                    for s in [self.li, *sites]:
+                        if not (s and hasattr(s, "chercher_teletravail")):
+                            continue
+                        nom_site = getattr(s, "nom", "LinkedIn")
+                        try:
+                            r = s.chercher_teletravail(q, fenetre)
+                            log(f"  {nom_site} « {nom} » en télétravail complet : {len(r)} offre(s)")
+                            lot += r
+                        except Exception as e:
+                            log(f"  {nom_site} (télétravail) en échec :", type(e).__name__, str(e)[:150])
             for o in fusionner(lot):
                 self.db.enregistrer_offre(o, ck)
             self.db.set(f"collecte:fin:{ck}", debut)
@@ -259,6 +272,26 @@ class Tournee:
             total += 1
         self.db.set("envoi:jour", jour)
         log(f"Envoi {jour} : {total} message(s)")
+
+
+    def envoyer_notion(self, notion, jour: str):
+        """Crée une page Notion par offre retenue (sauf si son lien est déjà dans la base)."""
+        creees = deja = 0
+        for u in self.db.amis_actifs():
+            for o in self.db.picks(u["chat_id"], jour):
+                try:
+                    if notion.existe(o["url"]):
+                        deja += 1
+                    else:
+                        notion.creer(o, NOMS_SOURCES.get(o["source"], o["source"]))
+                        creees += 1
+                except Exception as e:  # on réessaiera cette offre au prochain envoi du jour
+                    log("Notion en échec :", type(e).__name__, str(e)[:200])
+                    continue
+                self.db.marquer_envoyee(u["chat_id"], o["key"])
+            self.db.set(f"premier:{u['chat_id']}", jour)
+        self.db.set("envoi:jour", jour)
+        log(f"Envoi {jour} : {creees} offre(s) ajoutée(s) dans Notion" + (f", {deja} déjà présente(s)" if deja else ""))
 
 
 def seuil_ami(cfg: dict, chat_id, ia: bool) -> int:

@@ -29,7 +29,7 @@ from app.tournee import Tournee, cle_recherche, fusionner, recherches_ami, messa
 
 FIX = RACINE / "tests" / "fixtures"
 CFG = charger_config()
-URL_TOUR = CFG["ia"]["local"]["url"]
+URL_TOUR = CFG["ia"]["local"].get("url") or "http://tour.exemple:11434"
 CFG["ia"]["local"]["url"] = ""  # les tests ne parlent jamais à la tour
 PARIS = ZoneInfo("Europe/Paris")
 
@@ -978,3 +978,75 @@ class Planning(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Solo(unittest.TestCase):
+    def test_teletravail_sans_filtre_de_distance(self):
+        from app.texte import lieu_teletravail
+
+        class Loin:
+            def distance(self, lieu, insee):
+                return 400
+        t = Tournee(DB(":memory:"), CFG, Secrets({}), lieux=Loin())
+        p = {"metier": "Développeur web", "ville": {"nom": "Paris", "insee": "75056"}, "rayon": 30}
+        o1 = {"location": lieu_teletravail("Lyon")}
+        o2 = {"location": "Lyon"}
+        t.distances([o1, o2], p)
+        self.assertIsNone(o1["km"])
+        self.assertEqual(o2["km"], 400)
+        self.assertEqual(o1["location"], "Télétravail complet · Lyon")
+
+    def test_niveau_junior_confirme(self):
+        p = {"metier": "Développeur web", "niveau": "junior_confirme"}
+        self.assertEqual(ecart_niveau({"title": "Développeur web junior"}, p), 0)
+        self.assertEqual(ecart_niveau({"title": "Développeur web"}, p), 0)
+        self.assertGreater(ecart_niveau({"title": "Développeur web senior"}, p), 0)
+        self.assertGreater(ecart_niveau({"title": "Développeur web", "description": "8 ans d'expérience minimum"}, p), 0)
+
+    def test_page_notion(self):
+        from app.notion import page_offre
+        o = {"title": "Développeur React", "company": "Acme", "location": "Paris", "contract": "CDI",
+             "salary": "45 - 50 k€", "url": "https://exemple.fr/o/1", "why": "React et TypeScript", "score": 82,
+             "description": "Paragraphe 1\n\n" + "x" * 5000}
+        page = page_offre(o, "base123", "À postuler", "LinkedIn")
+        props = page["properties"]
+        self.assertEqual(page["parent"], {"database_id": "base123"})
+        self.assertEqual(props["Poste"]["title"][0]["text"]["content"], "Développeur React")
+        self.assertEqual(props["Statut"], {"status": {"name": "À postuler"}})
+        self.assertEqual(props["Lien de l'offre"], {"url": "https://exemple.fr/o/1"})
+        titres = [b["heading_2"]["rich_text"][0]["text"]["content"] for b in page["children"] if b["type"] == "heading_2"]
+        self.assertEqual(titres, ["Récap de l'offre", "Description", "Question à poser", "Question que je peux recevoir"])
+        for b in page["children"]:
+            for rt in b[b["type"]]["rich_text"]:
+                self.assertLessEqual(len(rt["text"]["content"]), 2000)
+
+    def test_envoi_notion(self):
+        db = DB(":memory:")
+        db.user_ou_nouveau(1, "Moi")
+        db.maj_user(1, invited=1, active=1, profile={"metier": "Développeur web"})
+        for k, url in (("a", "https://exemple.fr/a"), ("b", "https://exemple.fr/b")):
+            db.enregistrer_offre({"key": k, "source": "linkedin", "source_id": k, "title": "Dev " + k, "url": url}, "s")
+        db.poser_picks(1, "2026-12-14", [{"key": "a", "score": 80, "why": "ok"}, {"key": "b", "score": 70, "why": "ok"}])
+
+        class FauxNotion:
+            def __init__(self):
+                self.creees = []
+            def existe(self, url):
+                return url.endswith("/b")
+            def creer(self, o, source):
+                self.creees.append((o["title"], source))
+        n = FauxNotion()
+        Tournee(db, CFG, Secrets({}), lieux=None).envoyer_notion(n, "2026-12-14")
+        self.assertEqual(n.creees, [("Dev a", "LinkedIn")])
+        self.assertTrue(db.deja_envoyee(1, "a") and db.deja_envoyee(1, "b"))
+        self.assertEqual(db.get("envoi:jour"), "2026-12-14")
+
+    def test_profil_solo(self):
+        import tempfile
+        from app.solo import charger_profil
+        chemin = Path(tempfile.mkdtemp()) / "profil.json"
+        chemin.write_text((RACINE / "config" / "profil.exemple.json").read_text(encoding="utf-8"), encoding="utf-8")
+        p = charger_profil(chemin, geo=lambda nom: [{"nom": nom, "insee": "75056", "cp": "75001", "dep": "75"}])
+        self.assertEqual(p["ville"]["insee"], "75056")
+        self.assertNotIn("_commentaire", p)
+        self.assertTrue(p["teletravail"])
