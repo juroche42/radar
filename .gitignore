@@ -10,3 +10,5 @@ tools/
 # configuration locale (identifiants des amis, adresse de la tour, profil perso) : jamais dans git
 config/config.local.json
 config/profil.json
+# CV, lettres et fichiers de candidature : données perso, jamais dans git (dépôt public)
+candidature/
