@@ -19,6 +19,11 @@ Une offre dont le lien est déjà dans la base n'est jamais recréée.
   Au démarrage, le bot vérifie les propriétés et l'option de statut, et s'arrête avec un message clair s'il manque quelque chose.
 - Essai tout de suite : `NOTION_TOKEN=… .venv/bin/python -m app.solo --maintenant` (une tournée, puis s'arrête).
 - Note par l'IA : `MISTRAL_API_KEY` ou `ANTHROPIC_API_KEY` (facultatifs ; sans clé, tri par mots-clés).
+- Sans ordinateur allumé : `.github/workflows/radar.yml` lance la tournée du lundi au vendredi à 6 h 15 UTC
+  (GitHub Actions, branche par défaut seulement). Secrets du dépôt : `NOTION_TOKEN`, `NOTION_DATABASE_ID`,
+  `PROFIL_JSON` (contenu de `config/profil.json`), et `ANTHROPIC_API_KEY` / `MISTRAL_API_KEY` si tu en as.
+  La base SQLite passe d'une tournée à l'autre par le cache d'Actions. Lancement à la main : onglet Actions → Run workflow,
+  ou `gh workflow run radar.yml`. Après un changement de profil : `gh secret set PROFIL_JSON < config/profil.json`.
 
 ## Bot Telegram d'origine
 

@@ -1,0 +1,69 @@
+# Tournée du matin, du lundi au vendredi, sans ordinateur allumé : collecte puis envoi dans Notion.
+# Secrets du dépôt (Settings → Secrets and variables → Actions) :
+#   NOTION_TOKEN, NOTION_DATABASE_ID, PROFIL_JSON (contenu de config/profil.json),
+#   ANTHROPIC_API_KEY et/ou MISTRAL_API_KEY (facultatifs : sans clé, tri par mots-clés).
+# La base SQLite (offres déjà vues, dernière collecte) est gardée d'une tournée à l'autre dans le cache d'Actions.
+name: Tournée du matin
+
+on:
+  schedule:
+    - cron: "15 6 * * 1-5"  # 6 h 15 UTC : 7 h 15 à Paris en hiver, 8 h 15 en été (GitHub peut avoir du retard)
+  workflow_dispatch: {}
+
+concurrency:
+  group: radar
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: write  # pour remplacer le cache de la base
+
+jobs:
+  tournee:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      DATA_DIR: ${{ github.workspace }}/data
+      TZ: Europe/Paris
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Base de la tournée précédente
+        uses: actions/cache/restore@v4
+        with:
+          path: data
+          key: radar-data-${{ github.run_id }}
+          restore-keys: radar-data-
+
+      - name: Profil et base Notion (depuis les secrets)
+        env:
+          PROFIL_JSON: ${{ secrets.PROFIL_JSON }}
+          NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID }}
+        run: |
+          python - <<'EOF'
+          import json, os
+          profil = json.loads(os.environ["PROFIL_JSON"])
+          json.dump(profil, open("config/profil.json", "w", encoding="utf-8"), ensure_ascii=False)
+          json.dump({"notion": {"base": os.environ["NOTION_DATABASE_ID"]}}, open("config/config.local.json", "w"))
+          EOF
+
+      - name: Collecte et envoi dans Notion
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+        run: python -m app.solo --maintenant
+
+      - name: Garder la base pour demain
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data
+          key: radar-data-${{ github.run_id }}
