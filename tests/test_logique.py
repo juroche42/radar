@@ -1002,6 +1002,7 @@ class Solo(unittest.TestCase):
         self.assertEqual(ecart_niveau({"title": "Développeur web"}, p), 0)
         self.assertGreater(ecart_niveau({"title": "Développeur web senior"}, p), 0)
         self.assertGreater(ecart_niveau({"title": "Développeur web", "description": "8 ans d'expérience minimum"}, p), 0)
+        self.assertGreater(ecart_niveau({"title": "Développeur web", "description": "vous avez 7 années d'expérience minimum"}, p), 0)
 
     def test_page_notion(self):
         from app.notion import page_offre
@@ -1050,3 +1051,5 @@ class Solo(unittest.TestCase):
         self.assertEqual(p["ville"]["insee"], "75056")
         self.assertNotIn("_commentaire", p)
         self.assertTrue(p["teletravail"])
+        from app.score import _profil_texte
+        self.assertIn("Parcours et attentes : ", _profil_texte(p))

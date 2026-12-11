@@ -12,7 +12,8 @@ Une offre dont le lien est déjà dans la base n'est jamais recréée.
 - Profil : `metier` + `autres` intitulés, `ville` (un simple nom, géocodé au démarrage) + `rayon`,
   `teletravail: true` pour ajouter les offres en télétravail complet partout en France (LinkedIn et Welcome to the Jungle,
   marquées « Télétravail complet · … », sans filtre de distance), `contrats`, `niveau` (`junior_confirme` = 0-5 ans),
-  `mots`, `exclus`, `salaire`, `anglais`, `langues`.
+  `mots`, `exclus`, `salaire`, `anglais`, `langues`, et `resume` : parcours, stack et attentes en quelques phrases,
+  donnés à l'IA qui note les offres.
 - Notion : crée une intégration interne (notion.so/profile/integrations), copie son jeton dans `NOTION_TOKEN`,
   puis partage la base avec elle (••• de la base → Connexions). Id de la base : `config/config.local.json` → `notion.base`.
   Au démarrage, le bot vérifie les propriétés et l'option de statut, et s'arrête avec un message clair s'il manque quelque chose.

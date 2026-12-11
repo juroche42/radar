@@ -1,17 +1,31 @@
 {
-  "_commentaire": "Copier vers config/profil.json (ignoré par git). niveau : debutant | junior_confirme | confirme | senior ; contrats : CDI, CDD, ALT, STAGE, FREELANCE, INTERIM ; anglais : aucun | scolaire | courant | bilingue ; salaire en k€ brut/an.",
+  "_commentaire": "Copier vers config/profil.json (ignoré par git). niveau : debutant | junior_confirme | confirme | senior ; contrats : CDI, CDD, ALT, STAGE, FREELANCE, INTERIM ; anglais : aucun | scolaire | courant | bilingue ; salaire en k€ brut/an. resume : quelques phrases (parcours, stack, ce que tu cherches) lues par l'IA qui note les offres.",
   "prenom": "Moi",
   "metier": "Développeur web",
-  "autres": ["Développeur front-end", "Développeur full stack", "Développeur React"],
+  "autres": [
+    "Développeur front-end",
+    "Développeur full stack",
+    "Développeur React"
+  ],
   "ville": "Paris",
   "rayon": 30,
   "teletravail": true,
-  "contrats": ["CDI", "CDD"],
+  "contrats": [
+    "CDI",
+    "CDD"
+  ],
   "niveau": "junior_confirme",
   "salaire": null,
-  "mots": ["React", "TypeScript", "JavaScript", "Node.js", "Next.js"],
+  "mots": [
+    "React",
+    "TypeScript",
+    "JavaScript",
+    "Node.js",
+    "Next.js"
+  ],
   "exclus": [],
   "anglais": null,
   "langues": {},
-  "frequence": 5
+  "frequence": 5,
+  "resume": "Développeur web, 3 ans d'expérience en React et Node.js sur un produit SaaS ; cherche un CDI en start-up, stack TypeScript."
 }

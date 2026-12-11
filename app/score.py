@@ -76,7 +76,7 @@ def _present(terme: str, texte_norm: str) -> bool:
 
 _SENIOR = r"\b(senior|sr|lead|tech lead|chef|head|manager|directeur|directrice|principal|expert|experte|architecte)\b"
 _JUNIOR = r"\b(junior|jr|debutant|debutante|jeune diplome|jeune diplomee|premiere experience)\b"
-_ANS = r"\b(\d{1,2})\s*(?:a\s*\d{1,2}\s*)?ans?\s+(?:minimum\s+)?(?:d\s*)?experience"
+_ANS = r"\b(\d{1,2})\s*(?:a\s*\d{1,2}\s*)?(?:ans?|annees?)\s+(?:minimum\s+)?(?:d\s*)?experience"
 _ANGLAIS_EXIGE = (r"\b(anglais|english)\s+(courant|bilingue|fluent|professionnel|operationnel|indispensable|exige|requis)\b"
                   r"|\b(fluent|bilingue|bilingual)\s+(in\s+)?(anglais|english)\b|\bfluent english\b"
                   r"|\benglish\s+(is\s+)?(required|mandatory)\b")
@@ -270,6 +270,7 @@ def _profil_texte(p: dict) -> str:
         f"Salaire minimum : {p['salaire']} k€ brut/an" if p.get("salaire") else "Salaire minimum : non précisé",
         "Mots-clés : " + (", ".join(p.get("mots") or []) or "aucun"),
         "À éviter : " + (", ".join(p.get("exclus") or []) or "rien"),
+        *([f"Parcours et attentes : {p['resume'][:1500]}"] if p.get("resume") else []),
     ]
     return "\n".join(lignes)
 

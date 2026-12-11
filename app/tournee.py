@@ -176,7 +176,7 @@ class Tournee:
                         log(f"  {s.nom} en échec :", type(e).__name__, str(e)[:150])
                 if p.get("teletravail"):  # en plus : télétravail complet partout en France
                     for s in [self.li, *sites]:
-                        if not (s and hasattr(s, "chercher_teletravail")):
+                        if not (s and callable(getattr(s, "chercher_teletravail", None))):
                             continue
                         nom_site = getattr(s, "nom", "LinkedIn")
                         try:
