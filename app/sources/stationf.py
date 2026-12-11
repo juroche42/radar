@@ -60,6 +60,7 @@ def analyser_fiche(page: str):
 
 class StationF(WTTJ):
     nom = "Station F"
+    chercher_teletravail = None  # recherche propre au campus, pas de filtre télétravail
     code = "stationf"
 
     def __init__(self, cfg: dict, session=None):

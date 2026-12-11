@@ -16,6 +16,7 @@ NIVEAUX = {
     "debutant": "Débutant (0-2 ans)",
     "confirme": "Confirmé (3-5 ans)",
     "senior": "Senior (6 ans et +)",
+    "junior_confirme": "Junior à confirmé (0-5 ans)",
 }
 ANGLAIS = {
     "aucun": "Pas d'anglais",
@@ -241,6 +242,20 @@ def lieux_ami(p: dict) -> list:
         if l.get("ville"):
             out.append((l["ville"], int(l.get("rayon") or 20)))
     return out
+
+
+TELETRAVAIL = "Télétravail complet"
+
+
+def lieu_teletravail(lieu: str) -> str:
+    """« Télétravail complet · Lyon » : marque une offre trouvée par la recherche en télétravail complet
+    (le filtre de distance la laisse passer)."""
+    lieu = (lieu or "").strip()
+    return f"{TELETRAVAIL} · {lieu}" if lieu else TELETRAVAIL
+
+
+def est_teletravail(o: dict) -> bool:
+    return (o.get("location") or "").startswith(TELETRAVAIL)
 
 
 def texte_lieux(p: dict) -> str:

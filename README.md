@@ -1,5 +1,28 @@
 # Radar
 
+## Mode « pour moi seul » → Notion (ce fork)
+
+`python -m app.solo` (commande par défaut de l'image Docker) : pas de Telegram, un seul profil écrit dans
+`config/profil.json` (ignoré par git, à copier depuis `config/profil.exemple.json`). Du lundi au vendredi,
+collecte à 7 h 15 puis, à 8 h, chaque offre retenue devient une page de la base Notion de suivi des candidatures :
+Poste, Entreprise, Lien de l'offre, Statut « À postuler », et dans la page le récap (lieu, contrat, salaire,
+pourquoi ça colle, note, source), la description, puis « Question à poser » / « Question que je peux recevoir ».
+Une offre dont le lien est déjà dans la base n'est jamais recréée.
+
+- Profil : `metier` + `autres` intitulés, `ville` (un simple nom, géocodé au démarrage) + `rayon`,
+  `teletravail: true` pour ajouter les offres en télétravail complet partout en France (LinkedIn et Welcome to the Jungle,
+  marquées « Télétravail complet · … », sans filtre de distance), `contrats`, `niveau` (`junior_confirme` = 0-5 ans),
+  `mots`, `exclus`, `salaire`, `anglais`, `langues`, et `resume` : parcours, stack et attentes en quelques phrases,
+  donnés à l'IA qui note les offres.
+- Notion : crée une intégration interne (notion.so/profile/integrations), copie son jeton dans `NOTION_TOKEN`,
+  puis partage la base avec elle (••• de la base → Connexions). Id de la base : `config/config.local.json` → `notion.base`.
+  Au démarrage, le bot vérifie les propriétés et l'option de statut, et s'arrête avec un message clair s'il manque quelque chose.
+- Essai tout de suite : `NOTION_TOKEN=… .venv/bin/python -m app.solo --maintenant` (une tournée, puis s'arrête).
+- Note par l'IA : `MISTRAL_API_KEY` ou `ANTHROPIC_API_KEY` (facultatifs ; sans clé, tri par mots-clés).
+
+## Bot Telegram d'origine
+
+
 Bot Telegram dédié qui envoie aux amis de Gustave, du lundi au vendredi vers 8 h (et dès le lendemain de l'inscription, même le week-end), les 3 à 5 nouvelles
 offres d'emploi qui collent le mieux à leur profil, chacune avec une ligne « pourquoi ».
 Inspiration : github.com/MadsLorentzen/ai-job-search (fit scoring). Notes de test des sources : docs/.

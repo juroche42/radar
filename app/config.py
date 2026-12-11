@@ -37,6 +37,7 @@ class Secrets:
         self.ft_secret = env.get("FRANCE_TRAVAIL_CLIENT_SECRET", "").strip()
         self.mistral = env.get("MISTRAL_API_KEY", "").strip()
         self.anthropic = env.get("ANTHROPIC_API_KEY", "").strip()
+        self.notion = env.get("NOTION_TOKEN", "").strip()
 
     def manquants_bloquants(self) -> list:
         manque = []

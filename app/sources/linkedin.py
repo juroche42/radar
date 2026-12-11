@@ -11,7 +11,7 @@ import time
 import requests
 
 from ..journal import log
-from ..texte import cle_offre, detecter_contrat, html_vers_texte
+from ..texte import cle_offre, detecter_contrat, html_vers_texte, lieu_teletravail
 
 RECHERCHE = "https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search"
 FICHE = "https://www.linkedin.com/jobs/view/{id}"
@@ -121,10 +121,19 @@ class LinkedIn:
         ville = profil["ville"]["nom"]
         rayon = profil.get("rayon") or 20
         miles = next(m for km, m in MILES if rayon <= km)
+        return self._chercher(profil, fenetre_s, {"location": f"{ville}, France", "distance": miles})
+
+    def chercher_teletravail(self, profil: dict, fenetre_s: int) -> list:
+        """Offres 100 % télétravail partout en France (filtre LinkedIn « À distance »)."""
+        offres = self._chercher(profil, fenetre_s, {"location": "France", "f_WT": "2"})
+        for o in offres:
+            o["location"] = lieu_teletravail(o["location"])
+        return offres
+
+    def _chercher(self, profil: dict, fenetre_s: int, lieu: dict) -> list:
         params = {
             "keywords": profil["metier"],
-            "location": f"{ville}, France",
-            "distance": miles,
+            **lieu,
             "f_TPR": f"r{int(fenetre_s)}",
             "sortBy": "DD",
         }

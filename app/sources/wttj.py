@@ -8,7 +8,7 @@ import time
 import requests
 
 from ..journal import log
-from ..texte import cle_offre, detecter_contrat, html_vers_texte
+from ..texte import cle_offre, detecter_contrat, html_vers_texte, lieu_teletravail
 
 GEO = "https://geo.api.gouv.fr/communes/{insee}"
 CONTRATS = {"full_time": "CDI", "temporary": "CDD", "internship": "STAGE", "apprenticeship": "ALT",
@@ -80,17 +80,32 @@ class WTTJ:
         return self._centres[insee]
 
     def chercher(self, profil: dict, fenetre_s: int) -> list:
-        if self.coupe:
-            return []
-        corps = {"query": profil["metier"][:80], "hitsPerPage": self.cfg.get("max_resultats", 50),
-                 "numericFilters": [f"published_at_timestamp>{int(time.time() - fenetre_s)}"],
-                 "filters": "offices.country_code:FR"}
+        corps = self._corps(profil, fenetre_s)
         c = self.centre(profil["ville"])
         if c:
             corps["aroundLatLng"] = f"{c[0]},{c[1]}"
             corps["aroundRadius"] = int(profil.get("rayon") or 20) * 1000
         else:
             corps["query"] += " " + profil["ville"]["nom"]
+        return self._requete(corps)
+
+    def chercher_teletravail(self, profil: dict, fenetre_s: int) -> list:
+        """Offres en télétravail complet partout en France."""
+        corps = self._corps(profil, fenetre_s)
+        corps["filters"] += " AND remote:fulltime"
+        offres = self._requete(corps)
+        for o in offres:
+            o["location"] = lieu_teletravail(o["location"])
+        return offres
+
+    def _corps(self, profil: dict, fenetre_s: int) -> dict:
+        return {"query": profil["metier"][:80], "hitsPerPage": self.cfg.get("max_resultats", 50),
+                "numericFilters": [f"published_at_timestamp>{int(time.time() - fenetre_s)}"],
+                "filters": "offices.country_code:FR"}
+
+    def _requete(self, corps: dict) -> list:
+        if self.coupe:
+            return []
         url = f"https://{self.cfg['app_id']}-dsn.algolia.net/1/indexes/{self.cfg['index']}/query"
         try:
             r = self.s.post(url, json=corps, timeout=20, headers={

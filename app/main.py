@@ -60,7 +60,8 @@ def a_faire(maintenant: datetime, cfg: dict, db) -> list:
     return taches
 
 
-def planificateur(tournee, tg, cfg, db, arret):
+def planificateur(tournee, envoi, cfg, db, arret):
+    """envoi(jour) : envoie les offres retenues du jour (Telegram, Notion…)."""
     tz = ZoneInfo(cfg["fuseau"])
     while not arret.is_set():
         try:
@@ -72,7 +73,7 @@ def planificateur(tournee, tg, cfg, db, arret):
                 tournee.autres = autres_sources(cfg)
                 tournee.collecter(jour, seulement_nouveaux=maintenant.weekday() not in cfg["jours_envoi"])
             if "envoi" in taches and db.get("collecte:jour") == jour:
-                tournee.envoyer(tg, jour)
+                envoi(jour)
         except Exception as e:
             log("Planificateur :", type(e).__name__, e)
             time.sleep(300)
@@ -109,7 +110,7 @@ def main():
     bot = Bot(tg, db, secrets)
     bot.geo = chercher_communes
     arret = threading.Event()
-    threading.Thread(target=planificateur, args=(tournee, tg, cfg, db, arret), daemon=True).start()
+    threading.Thread(target=planificateur, args=(tournee, lambda j: tournee.envoyer(tg, j), cfg, db, arret), daemon=True).start()
     admin.lancer(db, tg)
 
     offset = int(db.get("telegram:offset", 0) or 0)

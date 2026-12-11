@@ -76,7 +76,7 @@ def _present(terme: str, texte_norm: str) -> bool:
 
 _SENIOR = r"\b(senior|sr|lead|tech lead|chef|head|manager|directeur|directrice|principal|expert|experte|architecte)\b"
 _JUNIOR = r"\b(junior|jr|debutant|debutante|jeune diplome|jeune diplomee|premiere experience)\b"
-_ANS = r"\b(\d{1,2})\s*(?:a\s*\d{1,2}\s*)?ans?\s+(?:minimum\s+)?(?:d\s*)?experience"
+_ANS = r"\b(\d{1,2})\s*(?:a\s*\d{1,2}\s*)?(?:ans?|annees?)\s+(?:minimum\s+)?(?:d\s*)?experience"
 _ANGLAIS_EXIGE = (r"\b(anglais|english)\s+(courant|bilingue|fluent|professionnel|operationnel|indispensable|exige|requis)\b"
                   r"|\b(fluent|bilingue|bilingual)\s+(in\s+)?(anglais|english)\b|\bfluent english\b"
                   r"|\benglish\s+(is\s+)?(required|mandatory)\b")
@@ -113,6 +113,9 @@ def ecart_niveau(o: dict, p: dict) -> int:
     elif niv == "senior":
         if junior:
             return 25
+    elif niv == "junior_confirme":  # 0 à 5 ans : ni poste senior / de direction, ni 6 ans d'expérience et plus
+        if senior or (ans is not None and ans >= 6):
+            return 20
     return 0
 
 
@@ -261,10 +264,13 @@ def _profil_texte(p: dict) -> str:
             p.get("anglais") or "", "anglais non précisé")
         + ("".join(f", {l} {n}" for l, n in p["langues"].items()) if p.get("langues") else " ; aucune autre langue"),
         ("Villes (au choix, chacune avec son rayon) : " if p.get("lieux") else "Ville : ") + texte_lieux(p),
+        *(["Télétravail : offres en télétravail complet acceptées partout en France "
+           "(lieu « Télétravail complet · … »)"] if p.get("teletravail") else []),
         "Contrats : " + (", ".join(CONTRATS[c] for c in p.get("contrats") or []) or "tous"),
         f"Salaire minimum : {p['salaire']} k€ brut/an" if p.get("salaire") else "Salaire minimum : non précisé",
         "Mots-clés : " + (", ".join(p.get("mots") or []) or "aucun"),
         "À éviter : " + (", ".join(p.get("exclus") or []) or "rien"),
+        *([f"Parcours et attentes : {p['resume'][:1500]}"] if p.get("resume") else []),
     ]
     return "\n".join(lignes)
 
