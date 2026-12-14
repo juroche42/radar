@@ -7,7 +7,7 @@ name: Tournée du matin
 
 on:
   schedule:
-    - cron: "15 6 * * 1-5"  # 6 h 15 UTC : 7 h 15 à Paris en hiver, 8 h 15 en été (GitHub peut avoir du retard)
+    - cron: "17 6 * * 1-5"  # 6 h 17 UTC : 7 h 17 à Paris en hiver, 8 h 17 en été (GitHub peut avoir du retard)
   workflow_dispatch: {}
 
 concurrency:
