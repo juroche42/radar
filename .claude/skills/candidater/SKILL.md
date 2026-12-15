@@ -14,7 +14,7 @@ page Notion de l'offre, puis un récap. Tout se fait ici, avec le connecteur Not
 | Fichier | Rôle |
 |---|---|
 | `cv-base.html` | CV de base. Le template à garder : ne jamais toucher au `<style>`, seulement au texte. |
-| `lm-base.html` | Modèle de lettre (même en-tête que le CV), champs `{{…}}` à remplir. |
+| `lm-base.html` | Modèle de lettre classique (expéditeur en haut à gauche, destinataire et date à droite, Arial), champs `{{…}}` à remplir. Ne jamais toucher au `<style>`. |
 | `faits.md` | Faits vérifiés en plus du CV. |
 | `polices/` | Source Sans 3 en TrueType (nécessaire pour l'ATS). |
 
@@ -79,16 +79,28 @@ But : que l'ATS et le recruteur retrouvent les mots de l'offre, sans rien invent
 
 ## 4. La lettre (copie de `lm-base.html`)
 
-- Remplir tous les `{{…}}`. Titre de l'en-tête = titre du CV. Date du jour (« le 11 décembre 2026 »).
-- **~250 mots** pour les 3 paragraphes (200 à 300), ton direct et professionnel :
-  1. Pourquoi eux : un élément précis de l'offre (produit, domaine, mission, enjeu technique), pas de compliment vague.
-  2. Ce que Jules apporte : 2 ou 3 faits concrets du CV, chiffrés si possible, reliés aux missions de l'offre.
-  3. Disponibilité et proposition d'un échange.
+- Remplir tous les `{{…}}` ; l'en-tête (expéditeur) ne change pas. Destinataire : l'entreprise, puis la ville si
+  connue (sinon retirer la ligne). Date du jour (« Le 11 décembre 2026 »). Objet : « Candidature pour le poste de »
+  + l'intitulé de l'offre nettoyé (sans H/F, CDI, lieu), la stack entre parenthèses si l'offre la met dans le titre.
+- **4 ou 5 paragraphes, ~350 mots** (300 à 400) : autant de `<p>` que de paragraphes. Ton direct et professionnel,
+  à la première personne :
+  1. Qui je suis et pourquoi eux : diplôme, expérience, poste visé (et l'équipe si l'offre la nomme), puis un élément
+     précis de l'offre (produit, domaine, enjeu technique) relié à ce qui motive Jules. Pas de compliment vague.
+  2. Ce que j'apporte sur les missions de l'offre : faits concrets du CV, chiffrés, et en quoi ils répondent à ce
+     que l'offre décrit.
+  3. Un deuxième axe de l'offre (données, performance, qualité, produit…) étayé par d'autres faits des sources.
+  4. Si la stack ou l'expérience demandée diffère : le dire franchement (« Mon expérience backend s'est construite
+     sur … plutôt que sur … »), montrer ce qui se transpose et la volonté de monter en compétence. Sinon, ce
+     paragraphe peut porter un autre point fort utile pour l'offre, ou disparaître.
+  5. Dernier paragraphe : disponibilité (télétravail, anglais si utile), proposition d'échange, et il **se termine
+     par la formule de politesse** : « Dans l'attente de votre retour, je vous prie d'agréer, Madame, Monsieur, mes
+     salutations distinguées. » (pas de paragraphe séparé pour la formule).
 - Pas de formules creuses (« dynamique et motivé », « passionné depuis toujours »), pas de redite du CV ligne à ligne.
 - Expérience demandée supérieure : ne jamais prétendre l'avoir ; mettre en avant l'autonomie réelle (seul
   développeur d'un SaaS en production).
-- « Madame, Monsieur, » sauf si l'offre nomme le recruteur. Offre en anglais : lettre en anglais
-  (« Dear Hiring Manager, », « Kind regards, »).
+- « Madame, Monsieur, » sauf si l'offre nomme le recruteur. Offre en anglais : lettre en anglais, `<html lang="en">`,
+  date « 11 December 2026 » (sans « Le »), « Subject: Application for the position of … », « Dear Hiring Manager, »,
+  dernier paragraphe terminé par « I look forward to hearing from you. Kind regards, ».
 
 ## 5. Rendu et contrôles
 
